@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Youth Boxing Club — Forge Strength. Build Champions.</title>
+<meta name="description" content="Youth Boxing Club in Quetta trains beginners, amateurs and professional boxers with world-class coaches, premium facilities and structured programs." />
+
+<!-- Fonts: Oswald (display, athletic/condensed) + Inter (body) + IBM Plex Mono (scoreboard/data) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Tailwind CSS via CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Vanilla Tilt for 3D card hover effects -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+
+<!-- Custom CSS -->
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/animations.css">
+
+</head>
+<body class="bg-[var(--bg)]">
+
+<!-- LOADER -->
+<div id="loader" class="fixed inset-0 z-[999] bg-black flex flex-col items-center justify-center">
+  <div class="mono text-[var(--gold)] text-sm tracking-[0.3em] mb-4">YOUTH BOXING CLUB</div>
+  <div class="w-40 h-[2px] bg-white/10 overflow-hidden rounded-full">
+    <div id="loaderBar" class="h-full bg-gradient-to-r from-[var(--gold)] to-[var(--crimson)] w-0"></div>
+  </div>
+</div>
+
+<!-- custom cursor -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<header id="navbar" class="fixed top-0 left-0 right-0 z-50 border-b border-transparent">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 flex items-center justify-between h-20">
+    <a href="#home" data-nav="home" class="flex items-center gap-2 group">
+      <div class="w-9 h-9 rounded-full border-2 border-[var(--gold)] flex items-center justify-center">
+        <span class="mono text-[10px] text-[var(--gold)]">YBC</span>
+      </div>
+      <span class="display text-lg tracking-wide">Youth <span class="grad-gold">Boxing</span> Club</span>
+    </a>
+    <nav class="hidden lg:flex items-center gap-9 mono text-xs">
+      <a href="#home" data-nav="home" class="nav-link active">Home</a>
+      <a href="#about" data-nav="about" class="nav-link">About</a>
+      <a href="#programs" data-nav="programs" class="nav-link">Programs</a>
+      <a href="#coaches" data-nav="coaches" class="nav-link">Coaches &amp; Gallery</a>
+      <a href="#contact" data-nav="contact" class="nav-link">Contact</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <button id="themeToggle" aria-label="Toggle theme" class="w-10 h-10 rounded-full border border-line flex items-center justify-center hover:border-[var(--gold)] transition">
+        <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="#contact" data-nav="contact" class="hidden md:inline-flex ripple btn-primary px-5 py-2.5 rounded-full text-xs font-semibold">Join Now</a>
+      <button id="mobileBtn" class="lg:hidden w-10 h-10 rounded-full border border-line flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <!-- mobile menu -->
+  <div id="mobileMenu" class="hidden lg:hidden bg-surface border-t border-line">
+    <div class="flex flex-col px-6 py-4 gap-4 mono text-sm">
+      <a href="#home" data-nav="home" class="mobile-link">Home</a>
+      <a href="#about" data-nav="about" class="mobile-link">About</a>
+      <a href="#programs" data-nav="programs" class="mobile-link">Programs</a>
+      <a href="#coaches" data-nav="coaches" class="mobile-link">Coaches &amp; Gallery</a>
+      <a href="#contact" data-nav="contact" class="mobile-link">Contact</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ PAGE: HOME ============ -->
+<main id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="relative min-h-screen flex items-center overflow-hidden" style="background:var(--black);">
+    
+    <!-- Background Video for Hero -->
+    <video class="hero-video-bg" autoplay loop muted playsinline>
+      <!-- Using a highly reliable placeholder video link to guarantee playback -->
+      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" type="video/mp4">
+    </video>
+
+    <!-- 3D Canvas Layer (Increased z-index to 10 to ensure it's not hidden behind gradients) -->
+    <div id="heroCanvasWrap" class="hero-canvas" style="z-index: 10;"></div>
+    
+    <!-- Gradients to blend video with the theme -->
+    <div class="absolute inset-0 z-[1]" style="background:radial-gradient(ellipse at 30% 20%, rgba(140,17,35,0.4), transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(201,162,39,0.2), transparent 55%), linear-gradient(180deg, rgba(10,10,11,0.5), rgba(10,10,11,0.95) 90%);"></div>
+    
+    <div class="relative z-[2] max-w-7xl mx-auto px-5 lg:px-8 pt-32 pb-20 w-full">
+      <div class="mono text-[var(--gold)] text-xs tracking-[0.35em] mb-6 reveal">QUETTA · EST. FOR CHAMPIONS</div>
+      <h1 class="display text-white text-[13vw] leading-[0.92] sm:text-7xl lg:text-8xl reveal" style="text-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+        Train Like A <span class="grad-crimson">Champion</span>
+      </h1>
+      <p class="text-white/80 text-base sm:text-lg max-w-xl mt-6 reveal font-light text-shadow-sm">Professional boxing training designed to build confidence, discipline, strength, fitness, and championship-level skills — for every man ready to step into the ring.</p>
+      <div class="flex flex-wrap gap-4 mt-9 reveal">
+        <a href="#contact" data-nav="contact" class="ripple btn-primary px-8 py-4 rounded-full text-sm font-semibold">Join Now</a>
+        <a href="#programs" data-nav="programs" class="ripple btn-outline bg-black/30 backdrop-blur-sm px-8 py-4 rounded-full text-sm font-semibold">View Programs</a>
+      </div>
+
+      <!-- animated counters / infographics -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16 max-w-3xl reveal">
+        <div class="corner-tape glass rounded-xl p-5" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
+          <div class="scoreboard text-3xl sm:text-4xl grad-gold" data-count="500" data-suffix="+" style="transform: translateZ(20px);">0</div>
+          <div class="mono text-[10px] text-dim mt-1" style="transform: translateZ(10px);">STUDENTS</div>
+        </div>
+        <div class="corner-tape glass rounded-xl p-5" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
+          <div class="scoreboard text-3xl sm:text-4xl grad-gold" data-count="50" data-suffix="+" style="transform: translateZ(20px);">0</div>
+          <div class="mono text-[10px] text-dim mt-1" style="transform: translateZ(10px);">CHAMPIONSHIPS</div>
+        </div>
+        <div class="corner-tape glass rounded-xl p-5" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
+          <div class="scoreboard text-3xl sm:text-4xl grad-gold" data-count="150" data-suffix="+" style="transform: translateZ(20px);">0</div>
+          <div class="mono text-[10px] text-dim mt-1" style="transform: translateZ(10px);">MEDALS</div>
+        </div>
+        <div class="corner-tape glass rounded-xl p-5" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
+          <div class="scoreboard text-3xl sm:text-4xl grad-gold" data-count="10" data-suffix="+" style="transform: translateZ(20px);">0</div>
+          <div class="mono text-[10px] text-dim mt-1" style="transform: translateZ(10px);">YEARS EXPERIENCE</div>
+        </div>
+      </div>
+    </div>
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-[2] mono text-[10px] text-dim tracking-widest animate-bounce">SCROLL</div>
+  </section>
+
+  <div class="rope-divider max-w-7xl mx-auto px-5"><div class="rope r1"></div><div class="rope r2"></div><div class="rope r3"></div></div>
+
+  <!-- ABOUT PREVIEW -->
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 py-24 grid lg:grid-cols-2 gap-14 items-center">
+    <div class="reveal">
+      <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">THE ACADEMY</div>
+      <h2 class="display text-4xl sm:text-5xl mb-6">Built On Discipline. <span class="grad-crimson">Forged</span> In The Ring.</h2>
+      <p class="text-dim leading-relaxed mb-6">Youth Boxing Club is Quetta's home for serious boxing training — a place where beginners find their footing and competitive athletes sharpen the edge that wins fights. Every session is built on fundamentals: footwork, defense, conditioning, and the discipline to keep showing up.</p>
+      <div class="grid grid-cols-2 gap-4 mb-8">
+        <div class="flex items-start gap-3"><div class="w-2 h-2 rounded-full bg-[var(--gold)] mt-2"></div><p class="text-sm text-dim">Professional-grade equipment &amp; ring</p></div>
+        <div class="flex items-start gap-3"><div class="w-2 h-2 rounded-full bg-[var(--gold)] mt-2"></div><p class="text-sm text-dim">National-champion coaching staff</p></div>
+        <div class="flex items-start gap-3"><div class="w-2 h-2 rounded-full bg-[var(--gold)] mt-2"></div><p class="text-sm text-dim">Structured paths from beginner to pro</p></div>
+        <div class="flex items-start gap-3"><div class="w-2 h-2 rounded-full bg-[var(--gold)] mt-2"></div><p class="text-sm text-dim">Safety-first, clean, air-conditioned hall</p></div>
+      </div>
+      <a href="#about" data-nav="about" class="nav-link mono text-sm text-[var(--gold)]">Read Our Story →</a>
+    </div>
+    <div class="reveal grid grid-cols-2 gap-4" style="perspective: 1000px;">
+      <img loading="lazy" class="rounded-2xl lift glow-crimson h-64 w-full object-cover" src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?q=80&w=800&auto=format&fit=crop" alt="Boxer wrapping hands before training" data-tilt data-tilt-scale="1.05" />
+      <img loading="lazy" class="rounded-2xl lift glow-gold h-64 w-full object-cover mt-8" src="https://images.unsplash.com/photo-1517438476312-10d79c077509?q=80&w=800&auto=format&fit=crop" alt="Boxer training on heavy bag" data-tilt data-tilt-scale="1.05" />
+      <img loading="lazy" class="rounded-2xl lift h-64 w-full object-cover" src="https://images.unsplash.com/photo-1595078475328-1ab05d0a6a0e?q=80&w=800&auto=format&fit=crop" alt="Two boxers sparring in the ring" data-tilt data-tilt-scale="1.05" />
+      <img loading="lazy" class="rounded-2xl lift h-64 w-full object-cover mt-8" src="https://images.unsplash.com/photo-1524594152303-9fd13543fe6e?q=80&w=800&auto=format&fit=crop" alt="Boxing gloves close up" data-tilt data-tilt-scale="1.05" />
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE US -->
+  <section class="bg-surface border-y border-line py-24">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+      <div class="text-center mb-14 reveal">
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">WHY CHOOSE US</div>
+        <h2 class="display text-4xl sm:text-5xl">What Sets The <span class="grad-gold">Corner</span> Apart</h2>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="reveal corner-tape lift glass rounded-2xl p-7" data-tilt data-tilt-max="10" data-tilt-glare data-tilt-max-glare="0.1">
+          <svg class="text-[var(--gold)] mb-4" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="transform: translateZ(20px);"><path d="M12 2l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1.5z"/></svg>
+          <h3 class="text-lg mb-2" style="transform: translateZ(10px);">Champion Coaches</h3>
+          <p class="text-sm text-dim">Trained by national medalists with a decade of ring-tested experience.</p>
+        </div>
+        <div class="reveal corner-tape lift glass rounded-2xl p-7" data-tilt data-tilt-max="10" data-tilt-glare data-tilt-max-glare="0.1">
+          <svg class="text-[var(--gold)] mb-4" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="transform: translateZ(20px);"><rect x="3" y="11" width="18" height="7" rx="1"/><path d="M7 11V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"/></svg>
+          <h3 class="text-lg mb-2" style="transform: translateZ(10px);">Premium Equipment</h3>
+          <p class="text-sm text-dim">Regulation ring, heavy bags, and punch-tracking gear kept in top condition.</p>
+        </div>
+        <div class="reveal corner-tape lift glass rounded-2xl p-7" data-tilt data-tilt-max="10" data-tilt-glare data-tilt-max-glare="0.1">
+          <svg class="text-[var(--gold)] mb-4" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="transform: translateZ(20px);"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/></svg>
+          <h3 class="text-lg mb-2" style="transform: translateZ(10px);">Safety First</h3>
+          <p class="text-sm text-dim">First aid on site, certified spotting, and safety-checked gear every session.</p>
+        </div>
+        <div class="reveal corner-tape lift glass rounded-2xl p-7" data-tilt data-tilt-max="10" data-tilt-glare data-tilt-max-glare="0.1">
+          <svg class="text-[var(--gold)] mb-4" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="transform: translateZ(20px);"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+          <h3 class="text-lg mb-2" style="transform: translateZ(10px);">Real Progress Tracking</h3>
+          <p class="text-sm text-dim">Structured belts, benchmarks and sparring milestones you can see and feel.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRAMS OVERVIEW -->
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 py-24">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between mb-12 gap-4 reveal">
+      <div>
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">TRAINING PROGRAMS</div>
+        <h2 class="display text-4xl sm:text-5xl">A Path For <span class="grad-crimson">Every</span> Fighter</h2>
+      </div>
+      <a href="#programs" data-nav="programs" class="btn-outline ripple px-6 py-3 rounded-full text-xs font-semibold whitespace-nowrap">View All Programs</a>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6" id="programsPreview"></div>
+  </section>
+
+  <!-- FEATURED COACHES -->
+  <section class="bg-surface border-y border-line py-24">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+      <div class="text-center mb-14 reveal">
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">IN YOUR CORNER</div>
+        <h2 class="display text-4xl sm:text-5xl">Meet The <span class="grad-gold">Coaches</span></h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6" id="coachesPreview"></div>
+    </div>
+  </section>
+
+  <!-- FEATURED FACILITIES -->
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 py-24">
+    <div class="text-center mb-14 reveal">
+      <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">THE FACILITY</div>
+      <h2 class="display text-4xl sm:text-5xl">Train In A <span class="grad-crimson">World-Class</span> Space</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="reveal relative rounded-2xl overflow-hidden lift h-80 group" data-tilt data-tilt-max="5" data-tilt-scale="1.02">
+        <img loading="lazy" src="https://images.unsplash.com/photo-1583473848882-f9a5bc7fd2ee?q=80&w=900&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" alt="Professional boxing ring"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"></div>
+        <div class="absolute bottom-5 left-5" style="transform: translateZ(20px);"><h3 class="text-white text-xl">Professional Ring</h3></div>
+      </div>
+      <div class="reveal relative rounded-2xl overflow-hidden lift h-80 group" data-tilt data-tilt-max="5" data-tilt-scale="1.02">
+        <img loading="lazy" src="https://images.unsplash.com/photo-1583473848882-f9a5bc7fd2ee?q=80&w=900&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" alt="Heavy bag training area" style="object-position:70% 30%"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"></div>
+        <div class="absolute bottom-5 left-5" style="transform: translateZ(20px);"><h3 class="text-white text-xl">Heavy Bag Zone</h3></div>
+      </div>
+      <div class="reveal relative rounded-2xl overflow-hidden lift h-80 group" data-tilt data-tilt-max="5" data-tilt-scale="1.02">
+        <img loading="lazy" src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=900&auto=format&fit=crop" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" alt="Strength and conditioning area"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"></div>
+        <div class="absolute bottom-5 left-5" style="transform: translateZ(20px);"><h3 class="text-white text-xl">Strength &amp; Cardio</h3></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDENT SUCCESS -->
+  <section class="bg-surface border-y border-line py-24">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 grid lg:grid-cols-3 gap-8">
+      <div class="reveal lg:col-span-1">
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">STUDENT SUCCESS</div>
+        <h2 class="display text-4xl mb-4">Results That <span class="grad-gold">Speak</span></h2>
+        <p class="text-dim text-sm">From first-timers who found discipline, to amateurs who medaled at the national level — this is what consistent corner-work builds.</p>
+      </div>
+      <div class="lg:col-span-2 grid sm:grid-cols-2 gap-5">
+        <div class="reveal glass rounded-2xl p-6 corner-tape lift" data-tilt data-tilt-max="8">
+          <div class="scoreboard grad-gold text-3xl mb-1">92%</div>
+          <p class="text-sm text-dim">of beginners complete their first 3-month program</p>
+        </div>
+        <div class="reveal glass rounded-2xl p-6 corner-tape lift" data-tilt data-tilt-max="8">
+          <div class="scoreboard grad-gold text-3xl mb-1">38</div>
+          <p class="text-sm text-dim">students placed in regional &amp; national tournaments this year</p>
+        </div>
+        <div class="reveal glass rounded-2xl p-6 corner-tape lift" data-tilt data-tilt-max="8">
+          <div class="scoreboard grad-gold text-3xl mb-1">4.9/5</div>
+          <p class="text-sm text-dim">average rating from members across all programs</p>
+        </div>
+        <div class="reveal glass rounded-2xl p-6 corner-tape lift" data-tilt data-tilt-max="8">
+          <div class="scoreboard grad-gold text-3xl mb-1">10+</div>
+          <p class="text-sm text-dim">years producing disciplined, competition-ready boxers</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMBERSHIP HIGHLIGHT -->
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 py-24">
+    <div class="text-center mb-14 reveal">
+      <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">MEMBERSHIP</div>
+      <h2 class="display text-4xl sm:text-5xl">Simple Plans. <span class="grad-crimson">Serious</span> Training.</h2>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto reveal">
+      <div class="glass rounded-2xl p-8 corner-tape lift" data-tilt data-tilt-max="5" data-tilt-glare data-tilt-max-glare="0.2">
+        <div class="mono text-xs text-dim mb-2" style="transform: translateZ(10px);">MONTHLY</div>
+        <div class="text-4xl display mb-4" style="transform: translateZ(20px);">Rs 6,000<span class="text-sm text-dim">/mo</span></div>
+        <p class="text-sm text-dim mb-6">Full access, month to month — perfect to get started.</p>
+        <a href="#contact" data-nav="contact" class="btn-outline ripple block text-center px-6 py-3 rounded-full text-xs font-semibold" style="transform: translateZ(25px);">Get Started</a>
+      </div>
+      <div class="glow-gold rounded-2xl p-8 corner-tape lift bg-gradient-to-br from-[var(--crimson)]/20 to-[var(--gold)]/10 border border-[var(--gold)]/40" data-tilt data-tilt-max="5" data-tilt-glare data-tilt-max-glare="0.4">
+        <div class="mono text-xs text-[var(--gold)] mb-2" style="transform: translateZ(10px);">YEARLY · SAVE 20%</div>
+        <div class="text-4xl display mb-4" style="transform: translateZ(20px);">Rs 58,000<span class="text-sm text-dim">/yr</span></div>
+        <p class="text-sm text-dim mb-6">Best value for committed fighters chasing real progress.</p>
+        <a href="#contact" data-nav="contact" class="btn-primary ripple block text-center px-6 py-3 rounded-full text-xs font-semibold" style="transform: translateZ(25px);">Join Now</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS PREVIEW -->
+  <section class="bg-surface border-y border-line py-24 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+      <div class="text-center mb-14 reveal">
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">TESTIMONIALS</div>
+        <h2 class="display text-4xl sm:text-5xl">Voices From <span class="grad-gold">The Gym</span></h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6" id="testimonialsPreview"></div>
+      <div class="text-center mt-10 reveal">
+        <a href="#contact" data-nav="contact" class="nav-link mono text-sm text-[var(--gold)]">Read All Testimonials →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY PREVIEW -->
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 py-24">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between mb-10 gap-4 reveal">
+      <div>
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">GALLERY</div>
+        <h2 class="display text-4xl sm:text-5xl">Moments From <span class="grad-crimson">The Ring</span></h2>
+      </div>
+      <a href="#coaches" data-nav="coaches" class="btn-outline ripple px-6 py-3 rounded-full text-xs font-semibold whitespace-nowrap">Full Gallery</a>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="galleryPreview"></div>
+  </section>
+
+  <!-- CTA -->
+  <section class="relative py-28 overflow-hidden" style="background:linear-gradient(120deg, var(--crimson) 0%, #4a0910 60%, var(--black) 100%);">
+    <div class="absolute inset-0 opacity-20" style="background:radial-gradient(circle at 70% 30%, var(--gold), transparent 55%);"></div>
+    <div class="relative max-w-4xl mx-auto text-center px-5 reveal" data-tilt data-tilt-max="3" data-tilt-scale="1.02">
+      <h2 class="display text-white text-4xl sm:text-6xl mb-6" style="transform: translateZ(30px);">Your First Round <span class="grad-gold">Starts Here</span></h2>
+      <p class="text-white/75 max-w-xl mx-auto mb-9" style="transform: translateZ(20px);">Step into the gym, meet the coaches, and find out what disciplined training really feels like.</p>
+      <a href="#contact" data-nav="contact" class="ripple inline-block bg-white text-black px-9 py-4 rounded-full text-sm font-semibold display tracking-wide hover:bg-[var(--gold)] transition" style="transform: translateZ(40px);">Register Today</a>
+    </div>
+  </section>
+</main>
+
+<!-- ============ PAGE: ABOUT ============ -->
+<main id="page-about" class="page">
+  <section class="pt-40 pb-16 max-w-7xl mx-auto px-5 lg:px-8">
+    <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4 reveal">ABOUT US</div>
+    <h1 class="display text-5xl sm:text-7xl mb-6 reveal">Our <span class="grad-crimson">Story</span></h1>
+    <p class="text-dim max-w-2xl reveal">Youth Boxing Club began as a single ring and a coach who believed boxing could give young men in Quetta more than a sport — it could give them discipline, confidence and a path forward. Ten years, hundreds of students and dozens of medals later, that belief is still the foundation of everything we do.</p>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 grid md:grid-cols-3 gap-6 pb-24">
+    <div class="reveal corner-tape glass rounded-2xl p-8 lift" data-tilt data-tilt-max="10" data-tilt-glare data-tilt-max-glare="0.1">
+      <div class="mono text-xs text-[var(--gold)] mb-3" style="transform: translateZ(10px);">MISSION</div>
+      <p class="text-sm text-dim" style="transform: translateZ(20px);">To train disciplined, confident and skilled boxers through structured coaching, professional facilities and an environment built on respect.</p>
+    </div>
+    <div class="reveal corner-tape glass rounded-2xl p-8 lift" data-tilt data-tilt-max="10" data-tilt-glare data-tilt-max-glare="0.1">
+      <div class="mono text-xs text-[var(--gold)] mb-3" style="transform: translateZ(10px);">VISION</div>
+      <p class="text-sm text-dim" style="transform: translateZ(20px);">To become the leading boxing academy in the region, producing national and international champions from Quetta.</p>
+    </div>
+    <div class="reveal corner-tape glass rounded-2xl p-8 lift" data-tilt data-tilt-max="10" data-tilt-glare data-tilt-max-glare="0.1">
+      <div class="mono text-xs text-[var(--gold)] mb-3" style="transform: translateZ(10px);">CORE VALUES</div>
+      <p class="text-sm text-dim" style="transform: translateZ(20px);">Discipline. Respect. Hard work. Integrity in and out of the ring. Every fighter here trains under the same code.</p>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="bg-surface border-y border-line py-24">
+    <div class="max-w-4xl mx-auto px-5 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">OUR JOURNEY</div>
+        <h2 class="display text-4xl sm:text-5xl">A Decade In The <span class="grad-gold">Making</span></h2>
+      </div>
+      <div class="relative pl-8 border-l-2 border-[var(--gold)]/30 space-y-12" id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- WHY BOXING / BENEFITS -->
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 py-24">
+    <div class="text-center mb-14 reveal">
+      <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">WHY BOXING</div>
+      <h2 class="display text-4xl sm:text-5xl">More Than A <span class="grad-crimson">Workout</span></h2>
+    </div>
+    <div class="grid md:grid-cols-4 gap-6">
+      <div class="reveal lift glass rounded-2xl p-6 corner-tape" data-tilt data-tilt-max="10"><h3 class="text-base mb-2">Physical Fitness</h3><p class="text-sm text-dim">Full-body conditioning that builds strength, speed and endurance fast.</p></div>
+      <div class="reveal lift glass rounded-2xl p-6 corner-tape" data-tilt data-tilt-max="10"><h3 class="text-base mb-2">Mental Discipline</h3><p class="text-sm text-dim">Focus and self-control that carries far beyond the gym.</p></div>
+      <div class="reveal lift glass rounded-2xl p-6 corner-tape" data-tilt data-tilt-max="10"><h3 class="text-base mb-2">Confidence</h3><p class="text-sm text-dim">Real skill breeds real self-assurance, earned one round at a time.</p></div>
+      <div class="reveal lift glass rounded-2xl p-6 corner-tape" data-tilt data-tilt-max="10"><h3 class="text-base mb-2">Self-Defense</h3><p class="text-sm text-dim">Practical, proven techniques taught the right way, safely.</p></div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE YBC -->
+  <section class="bg-surface border-y border-line py-24">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 grid lg:grid-cols-2 gap-14 items-center">
+      <div class="reveal grid grid-cols-2 gap-4" style="perspective: 1000px;">
+        <img loading="lazy" class="rounded-2xl h-56 w-full object-cover lift" data-tilt src="https://images.unsplash.com/photo-1583473848882-f9a5bc7fd2ee?q=80&w=800&auto=format&fit=crop" alt="Academy training hall"/>
+        <img loading="lazy" class="rounded-2xl h-56 w-full object-cover mt-8 lift" data-tilt src="https://images.unsplash.com/photo-1509824227185-9c5a01ceba0d?q=80&w=800&auto=format&fit=crop" alt="Coach guiding student"/>
+      </div>
+      <div class="reveal">
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">WHY CHOOSE US</div>
+        <h2 class="display text-4xl mb-6">Everything A Serious Fighter <span class="grad-gold">Needs</span></h2>
+        <ul class="space-y-4 text-sm text-dim">
+          <li class="flex gap-3"><span class="text-[var(--gold)]">✓</span> Professional environment run by national-level coaches</li>
+          <li class="flex gap-3"><span class="text-[var(--gold)]">✓</span> Professional, well-maintained equipment</li>
+          <li class="flex gap-3"><span class="text-[var(--gold)]">✓</span> Friendly, welcoming atmosphere for all skill levels</li>
+          <li class="flex gap-3"><span class="text-[var(--gold)]">✓</span> Discipline-first culture that builds lasting character</li>
+          <li class="flex gap-3"><span class="text-[var(--gold)]">✓</span> Confidence and character development at every stage</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACHIEVEMENTS -->
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 py-24">
+    <div class="text-center mb-14 reveal">
+      <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">ACHIEVEMENTS</div>
+      <h2 class="display text-4xl sm:text-5xl">Numbers We're <span class="grad-crimson">Proud</span> Of</h2>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="reveal text-center corner-tape glass rounded-2xl p-7 lift" data-tilt data-tilt-max="15"><div class="scoreboard grad-gold text-4xl mb-1" data-count="150" data-suffix="+">0</div><div class="mono text-[10px] text-dim">MEDALS WON</div></div>
+      <div class="reveal text-center corner-tape glass rounded-2xl p-7 lift" data-tilt data-tilt-max="15"><div class="scoreboard grad-gold text-4xl mb-1" data-count="50" data-suffix="+">0</div><div class="mono text-[10px] text-dim">CHAMPIONSHIPS</div></div>
+      <div class="reveal text-center corner-tape glass rounded-2xl p-7 lift" data-tilt data-tilt-max="15"><div class="scoreboard grad-gold text-4xl mb-1" data-count="500" data-suffix="+">0</div><div class="mono text-[10px] text-dim">STUDENTS TRAINED</div></div>
+      <div class="reveal text-center corner-tape glass rounded-2xl p-7 lift" data-tilt data-tilt-max="15"><div class="scoreboard grad-gold text-4xl mb-1" data-count="10" data-suffix="+">0</div><div class="mono text-[10px] text-dim">YEARS RUNNING</div></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ PAGE: PROGRAMS ============ -->
+<main id="page-programs" class="page">
+  <section class="pt-40 pb-16 max-w-7xl mx-auto px-5 lg:px-8">
+    <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4 reveal">TRAINING PROGRAMS</div>
+    <h1 class="display text-5xl sm:text-7xl mb-6 reveal">Find Your <span class="grad-crimson">Path</span></h1>
+    <p class="text-dim max-w-2xl reveal">From your first jab to competition day — eight structured programs built around real skill progression, not guesswork.</p>
+  </section>
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 pb-28">
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="programsFull"></div>
+  </section>
+</main>
+
+<!-- ============ PAGE: COACHES & GALLERY ============ -->
+<main id="page-coaches" class="page">
+  <section class="pt-40 pb-16 max-w-7xl mx-auto px-5 lg:px-8">
+    <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4 reveal">YOUR CORNER TEAM</div>
+    <h1 class="display text-5xl sm:text-7xl mb-6 reveal">Coaches &amp; <span class="grad-gold">Gallery</span></h1>
+    <p class="text-dim max-w-2xl reveal">National-medalist coaches. Real training moments. This is what happens inside the ropes at Youth Boxing Club.</p>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 pb-24">
+    <div class="grid md:grid-cols-3 gap-6" id="coachesFull"></div>
+  </section>
+
+  <section class="bg-surface border-y border-line py-24">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8">
+      <div class="text-center mb-10 reveal">
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">GALLERY</div>
+        <h2 class="display text-4xl sm:text-5xl">Inside The <span class="grad-crimson">Gym</span></h2>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3 mb-10" id="galleryFilters"></div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="galleryFull"></div>
+    </div>
+  </section>
+</main>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/90 p-6 backdrop-blur-md">
+  <button id="lightboxClose" class="absolute top-6 right-6 text-white/70 hover:text-white text-3xl">&times;</button>
+  <img id="lightboxImg" src="" class="max-h-[85vh] max-w-[92vw] rounded-xl object-contain shadow-2xl" alt="Gallery image enlarged"/>
+</div>
+
+<!-- ============ PAGE: CONTACT ============ -->
+<main id="page-contact" class="page">
+  <section class="pt-40 pb-16 max-w-7xl mx-auto px-5 lg:px-8">
+    <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4 reveal">GET IN TOUCH</div>
+    <h1 class="display text-5xl sm:text-7xl mb-6 reveal">Join The <span class="grad-crimson">Club</span></h1>
+    <p class="text-dim max-w-2xl reveal">Pick a plan, fill in your details, and our coaches will get back to you within 24 hours to schedule your first session.</p>
+  </section>
+
+  <!-- MEMBERSHIP PLANS -->
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 pb-24">
+    <h2 class="display text-3xl mb-8 reveal">Membership <span class="grad-gold">Plans</span></h2>
+    <div class="grid md:grid-cols-2 gap-6 mb-10">
+      <div class="reveal glass corner-tape rounded-2xl p-8 lift" data-tilt data-tilt-max="5" data-tilt-glare data-tilt-max-glare="0.2">
+        <div class="mono text-xs text-dim mb-2" style="transform: translateZ(10px);">MONTHLY PLAN</div>
+        <div class="text-4xl display mb-6" style="transform: translateZ(20px);">Rs 6,000<span class="text-sm text-dim">/mo</span></div>
+        <ul class="space-y-3 text-sm text-dim mb-6" style="transform: translateZ(10px);">
+          <li class="flex gap-2"><span class="text-[var(--gold)]">✓</span> Unlimited group sessions</li>
+          <li class="flex gap-2"><span class="text-[var(--gold)]">✓</span> Access to all equipment</li>
+          <li class="flex gap-2"><span class="text-[var(--gold)]">✓</span> Monthly progress check-in</li>
+          <li class="flex gap-2 text-dim/50"><span>—</span> Personal coaching sessions</li>
+          <li class="flex gap-2 text-dim/50"><span>—</span> Competition preparation</li>
+        </ul>
+      </div>
+      <div class="reveal glow-gold corner-tape rounded-2xl p-8 lift bg-gradient-to-br from-[var(--crimson)]/20 to-[var(--gold)]/10 border border-[var(--gold)]/40" data-tilt data-tilt-max="5" data-tilt-glare data-tilt-max-glare="0.4">
+        <div class="mono text-xs text-[var(--gold)] mb-2" style="transform: translateZ(10px);">YEARLY PLAN · SAVE 20%</div>
+        <div class="text-4xl display mb-6" style="transform: translateZ(20px);">Rs 58,000<span class="text-sm text-dim">/yr</span></div>
+        <ul class="space-y-3 text-sm text-dim mb-6" style="transform: translateZ(10px);">
+          <li class="flex gap-2"><span class="text-[var(--gold)]">✓</span> Unlimited group sessions</li>
+          <li class="flex gap-2"><span class="text-[var(--gold)]">✓</span> Access to all equipment</li>
+          <li class="flex gap-2"><span class="text-[var(--gold)]">✓</span> Monthly progress check-in</li>
+          <li class="flex gap-2"><span class="text-[var(--gold)]">✓</span> 2 personal coaching sessions/mo</li>
+          <li class="flex gap-2"><span class="text-[var(--gold)]">✓</span> Priority competition preparation</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGISTRATION FORM -->
+  <section class="bg-surface border-y border-line py-24">
+    <div class="max-w-7xl mx-auto px-5 lg:px-8 grid lg:grid-cols-2 gap-14">
+      <div class="reveal">
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">REGISTRATION</div>
+        <h2 class="display text-4xl mb-6">Start Your <span class="grad-crimson">First Round</span></h2>
+        <p class="text-dim text-sm mb-8">Tell us a bit about you and the coaching team will follow up to confirm your schedule.</p>
+        <form id="regForm" class="space-y-5">
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div><label class="mono text-xs text-dim block mb-2">Name</label><input required type="text" class="w-full bg-surface2 border border-line rounded-lg px-4 py-3 text-sm" placeholder="Your full name"/></div>
+            <div><label class="mono text-xs text-dim block mb-2">Age</label><input required type="number" min="6" max="80" class="w-full bg-surface2 border border-line rounded-lg px-4 py-3 text-sm" placeholder="Your age"/></div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div><label class="mono text-xs text-dim block mb-2">Phone</label><input required type="tel" class="w-full bg-surface2 border border-line rounded-lg px-4 py-3 text-sm" placeholder="+92 3XX XXXXXXX"/></div>
+            <div><label class="mono text-xs text-dim block mb-2">Email</label><input required type="email" class="w-full bg-surface2 border border-line rounded-lg px-4 py-3 text-sm" placeholder="you@email.com"/></div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div><label class="mono text-xs text-dim block mb-2">Program</label>
+              <select class="w-full bg-surface2 border border-line rounded-lg px-4 py-3 text-sm">
+                <option>Beginner Boxing</option><option>Intermediate Boxing</option><option>Professional Boxing</option>
+                <option>Personal Coaching</option><option>Fitness Training</option><option>Strength &amp; Conditioning</option>
+                <option>Weight Loss</option><option>Competition Preparation</option>
+              </select>
+            </div>
+            <div><label class="mono text-xs text-dim block mb-2">Experience Level</label>
+              <select class="w-full bg-surface2 border border-line rounded-lg px-4 py-3 text-sm">
+                <option>Complete Beginner</option><option>Some Experience</option><option>Intermediate</option><option>Advanced / Competitive</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="mono text-xs text-dim block mb-2">Preferred Time</label>
+            <select class="w-full bg-surface2 border border-line rounded-lg px-4 py-3 text-sm">
+              <option>Morning (7:00 AM – 10:00 AM)</option>
+              <option>Evening (6:00 PM – 8:00 PM)</option>
+              <option>Evening (8:00 PM – 10:00 PM)</option>
+              <option>Night (10:00 PM – 12:00 AM)</option>
+            </select>
+          </div>
+          <div><label class="mono text-xs text-dim block mb-2">Message</label><textarea rows="4" class="w-full bg-surface2 border border-line rounded-lg px-4 py-3 text-sm" placeholder="Anything the coaches should know?"></textarea></div>
+          <button type="submit" class="ripple btn-primary w-full py-4 rounded-full text-sm font-semibold">Submit Registration</button>
+          <p id="formSuccess" class="hidden text-sm text-[var(--gold)] mono text-center">Registration received — we'll be in touch soon.</p>
+        </form>
+      </div>
+
+      <div class="reveal">
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">CONTACT INFO</div>
+        <div class="space-y-4 mb-8">
+          <div class="glass rounded-xl p-5 flex items-center gap-4 lift" data-tilt data-tilt-max="5"><div class="w-10 h-10 rounded-full bg-[var(--crimson)]/20 flex items-center justify-center text-[var(--gold)]" style="transform: translateZ(10px);">✉</div><div><div class="text-xs mono text-dim">EMAIL</div><div class="text-sm">youthboxingclub@gmail.com</div></div></div>
+          <div class="glass rounded-xl p-5 flex items-center gap-4 lift" data-tilt data-tilt-max="5"><div class="w-10 h-10 rounded-full bg-[var(--crimson)]/20 flex items-center justify-center text-[var(--gold)]" style="transform: translateZ(10px);">📍</div><div><div class="text-xs mono text-dim">ADDRESS</div><div class="text-sm">Mir Ahmed Khan Road, Quetta</div></div></div>
+          <div class="glass rounded-xl p-5 flex items-center gap-4 lift" data-tilt data-tilt-max="5"><div class="w-10 h-10 rounded-full bg-[var(--crimson)]/20 flex items-center justify-center text-[var(--gold)]" style="transform: translateZ(10px);">☎</div><div><div class="text-xs mono text-dim">PHONE</div><div class="text-sm">+92 300 1234567</div></div></div>
+          <div class="glass rounded-xl p-5 flex items-center gap-4 lift" data-tilt data-tilt-max="5"><div class="w-10 h-10 rounded-full bg-[var(--crimson)]/20 flex items-center justify-center text-[var(--gold)]" style="transform: translateZ(10px);">💬</div><div><div class="text-xs mono text-dim">WHATSAPP</div><div class="text-sm">+92 300 1234567</div></div></div>
+        </div>
+        <div class="glass rounded-xl p-5 mb-8">
+          <div class="mono text-xs text-dim mb-3">BUSINESS HOURS</div>
+          <div class="space-y-1 text-sm">
+            <div class="flex justify-between"><span>Morning</span><span class="text-dim">7:00 AM – 10:00 AM</span></div>
+            <div class="flex justify-between"><span>Evening</span><span class="text-dim">6:00 PM – 8:00 PM</span></div>
+            <div class="flex justify-between"><span>Evening</span><span class="text-dim">8:00 PM – 10:00 PM</span></div>
+            <div class="flex justify-between"><span>Night</span><span class="text-dim">10:00 PM – 12:00 AM</span></div>
+            <div class="flex justify-between text-dim/60"><span>Saturday</span><span>Closed</span></div>
+            <div class="flex justify-between text-dim/60"><span>Sunday</span><span>Closed</span></div>
+          </div>
+        </div>
+        <div class="flex gap-3 mb-8">
+          <a href="#" class="w-10 h-10 rounded-full border border-line flex items-center justify-center hover:border-[var(--gold)] transition text-xs mono hover:scale-110">FB</a>
+          <a href="#" class="w-10 h-10 rounded-full border border-line flex items-center justify-center hover:border-[var(--gold)] transition text-xs mono hover:scale-110">IG</a>
+          <a href="#" class="w-10 h-10 rounded-full border border-line flex items-center justify-center hover:border-[var(--gold)] transition text-xs mono hover:scale-110">YT</a>
+          <a href="#" class="w-10 h-10 rounded-full border border-line flex items-center justify-center hover:border-[var(--gold)] transition text-xs mono hover:scale-110">TT</a>
+          <a href="#" class="w-10 h-10 rounded-full border border-line flex items-center justify-center hover:border-[var(--gold)] transition text-xs mono hover:scale-110">IN</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS FULL -->
+  <section class="max-w-7xl mx-auto px-5 lg:px-8 py-24">
+    <div class="text-center mb-14 reveal">
+      <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">TESTIMONIALS</div>
+      <h2 class="display text-4xl sm:text-5xl">What Our <span class="grad-gold">Members</span> Say</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6" id="testimonialsFull"></div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="bg-surface border-y border-line py-24">
+    <div class="max-w-3xl mx-auto px-5 lg:px-8">
+      <div class="text-center mb-14 reveal">
+        <div class="mono text-[var(--gold)] text-xs tracking-[0.3em] mb-4">FAQ</div>
+        <h2 class="display text-4xl sm:text-5xl">Common <span class="grad-crimson">Questions</span></h2>
+      </div>
+      <div id="faqList" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="max-w-4xl mx-auto px-5 lg:px-8 py-20 text-center reveal">
+    <h2 class="display text-3xl mb-3">Stay In The <span class="grad-gold">Loop</span></h2>
+    <p class="text-dim text-sm mb-6">Training tips, event dates, and academy news — straight to your inbox.</p>
+    <form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" onsubmit="event.preventDefault(); this.reset(); this.querySelector('button').textContent='Subscribed ✓';">
+      <input required type="email" placeholder="Your email address" class="flex-1 bg-surface2 border border-line rounded-full px-5 py-3 text-sm focus-visible:outline-[var(--gold)]"/>
+      <button class="ripple btn-primary px-6 py-3 rounded-full text-xs font-semibold whitespace-nowrap">Subscribe</button>
+    </form>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-black text-white pt-20 pb-8 border-t border-white/10">
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 grid md:grid-cols-4 gap-10">
+    <div>
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-9 h-9 rounded-full border-2 border-[var(--gold)] flex items-center justify-center"><span class="mono text-[10px] text-[var(--gold)]">YBC</span></div>
+        <span class="display text-lg">Youth Boxing Club</span>
+      </div>
+      <p class="text-white/50 text-sm">Forge Strength. Build Champions.</p>
+    </div>
+    <div>
+      <div class="mono text-xs text-[var(--gold)] mb-4">NAVIGATE</div>
+      <div class="flex flex-col gap-2 text-sm text-white/60">
+        <a href="#home" data-nav="home" class="hover:text-white transition">Home</a>
+        <a href="#about" data-nav="about" class="hover:text-white transition">About</a>
+        <a href="#programs" data-nav="programs" class="hover:text-white transition">Programs</a>
+        <a href="#coaches" data-nav="coaches" class="hover:text-white transition">Coaches &amp; Gallery</a>
+        <a href="#contact" data-nav="contact" class="hover:text-white transition">Contact</a>
+      </div>
+    </div>
+    <div>
+      <div class="mono text-xs text-[var(--gold)] mb-4">CONTACT</div>
+      <div class="flex flex-col gap-2 text-sm text-white/60">
+        <span>youthboxingclub@gmail.com</span>
+        <span>Mir Ahmed Khan Road, Quetta</span>
+        <span>+92 300 1234567</span>
+      </div>
+    </div>
+    <div>
+      <div class="mono text-xs text-[var(--gold)] mb-4">FOLLOW</div>
+      <div class="flex gap-3">
+        <a href="#" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-[10px] hover:border-[var(--gold)] transition hover:scale-110">FB</a>
+        <a href="#" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-[10px] hover:border-[var(--gold)] transition hover:scale-110">IG</a>
+        <a href="#" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-[10px] hover:border-[var(--gold)] transition hover:scale-110">YT</a>
+      </div>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-5 lg:px-8 mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-white/40">
+    <span>© 2026 Youth Boxing Club. All rights reserved.</span>
+    <span>Training provided for male athletes only.</span>
+  </div>
+</footer>
+
+<!-- WhatsApp floating -->
+<a href="https://wa.me/923001234567" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" class="fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full bg-[#25D366] flex items-center justify-center shadow-lg hover:scale-110 transition">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.85.5 3.58 1.36 5.06L2 22l5.2-1.36a9.9 9.9 0 0 0 4.84 1.24h.01c5.46 0 9.9-4.45 9.9-9.91C22.95 6.45 18.5 2 12.04 2zm0 18.06h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.81.83-3.02-.2-.31a8.1 8.1 0 0 1-1.24-4.3c0-4.5 3.66-8.16 8.2-8.16 2.19 0 4.24.85 5.79 2.4a8.12 8.12 0 0 1 2.4 5.78c0 4.5-3.67 8.13-8.19 8.13zm4.48-6.1c-.24-.12-1.45-.72-1.68-.8-.22-.08-.39-.12-.55.12-.16.24-.63.8-.78.97-.14.16-.28.18-.53.06-.24-.12-1.02-.38-1.95-1.2-.72-.65-1.2-1.44-1.35-1.68-.14-.24-.02-.37.11-.5.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.55-1.32-.75-1.8-.2-.48-.4-.42-.55-.42h-.47c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.13 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.45-.59 1.65-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28z"/></svg>
+</a>
+
+<!-- Back to top -->
+<button id="backTop" aria-label="Back to top" class="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full glow-gold bg-surface border border-line flex items-center justify-center opacity-0 pointer-events-none hover:bg-[var(--gold)] hover:text-black transition-all">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<!-- Custom JS Files -->
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/three-scene.js"></script>
+
+</body>
+</html>
